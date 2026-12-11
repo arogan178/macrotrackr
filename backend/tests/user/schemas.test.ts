@@ -4,7 +4,7 @@
  * These tests validate the schema definitions for user settings and profile.
  */
 
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 
 // Recreate the schema logic for unit testing
 // This mirrors the logic in backend/src/modules/user/schemas.ts
@@ -366,14 +366,12 @@ describe('User Schemas', () => {
     })
 
     it('should calculate correct age for birthday not yet occurred this year', () => {
-      const now = new Date()
-      const birthYear = now.getFullYear() - 30
-      
-      // Set birth month to next month
-      const nextMonth = now.getMonth() + 2
-      const dob = `${birthYear}-${String(nextMonth).padStart(2, '0')}-15`
-      
-      expect(calculateAge(dob)).toBe(29)
+      vi.setSystemTime(new Date(2026, 11, 11))
+      try {
+        expect(calculateAge('1996-12-15')).toBe(29)
+      } finally {
+        vi.useRealTimers()
+      }
     })
 
     it('should handle leap year birthdays', () => {

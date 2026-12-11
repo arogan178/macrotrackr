@@ -97,11 +97,10 @@ export function useChangePassword() {
         throw new Error("User not authenticated");
       }
 
-      // Use Clerk's updatePassword method for password changes
-      // This handles verification of current password and sets the new one
       await user.updatePassword({
         currentPassword: data.currentPassword,
         newPassword: data.newPassword,
+        signOutOfOtherSessions: true,
       });
     },
     onSuccess: () => {
