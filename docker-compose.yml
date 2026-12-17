@@ -1,5 +1,10 @@
 services:
   backend:
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777
     # Docker Hub: the GHCR packages are not public, so an anonymous pull fails.
     image: ${BACKEND_IMAGE:-docker.io/arogan178/macrotrackr-backend:latest}
     restart: unless-stopped
@@ -27,6 +32,16 @@ services:
       - "3000"
 
   frontend:
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777
+      - /run:rw,noexec,nosuid,nodev,size=1m,uid=101,gid=101,mode=0700
+      - /var/cache/nginx:rw,noexec,nosuid,nodev,size=64m,uid=101,gid=101,mode=0700
+    user: "101:101"
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: "80"
     image: ${FRONTEND_IMAGE:-docker.io/arogan178/macrotrackr-frontend:latest}
     restart: unless-stopped
     depends_on:
